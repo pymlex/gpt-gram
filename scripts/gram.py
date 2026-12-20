@@ -26,11 +26,15 @@ def prompt(title, label):
     return value.strip()
 
 
-def credentials():
-    app_id = os.getenv("TELEGRAM_API_ID") or prompt(
-        "GPT Gram", "API ID from my.telegram.org/apps")
-    app_hash = os.getenv("TELEGRAM_API_HASH") or prompt(
-        "GPT Gram", "API hash from my.telegram.org/apps")
+def credentials(saved, interactive):
+    app_id = str(saved.get("api_id") or os.getenv("TELEGRAM_API_ID") or "").strip()
+    app_hash = str(saved.get("api_hash") or os.getenv("TELEGRAM_API_HASH") or "").strip()
+    if not interactive and not (app_id and app_hash):
+        return None
+    if not app_id:
+        app_id = prompt("GPT Gram", "API ID from my.telegram.org/apps")
+    if not app_hash:
+        app_hash = prompt("GPT Gram", "API hash from my.telegram.org/apps")
     if not app_id.isdecimal() or len(app_hash) != 32:
         raise SystemExit("Check your Telegram API ID and hash.")
     return dict(api_id=int(app_id), api_hash=app_hash)
@@ -134,11 +138,12 @@ async def read(client, args):
 async def main(args):
     STATE.mkdir(mode=0o700, exist_ok=True)
     config = STATE / "api.json"
-    if not config.exists() and args.command != "login":
+    saved = json.loads(config.read_text("utf-8")) if config.exists() else {}
+    api = credentials(saved, args.command == "login")
+    if not api:
         if args.command == "status":
             return emit(authorized=False)
         raise SystemExit("Run gram.py login first.")
-    api = json.loads(config.read_text("utf-8")) if config.exists() else credentials()
     client = TelegramClient(str(STATE / "telegram"), **api, device_model="GPT Gram")
     await client.connect()
     try:
@@ -146,7 +151,7 @@ async def main(args):
         if args.command == "login" and not authorized:
             await login(client)
             authorized = await client.is_user_authorized()
-        if authorized and not config.exists():
+        if authorized and api != saved:
             config.write_text(json.dumps(api), encoding="utf-8")
         if args.command in ("login", "status"):
             emit(authorized=authorized)

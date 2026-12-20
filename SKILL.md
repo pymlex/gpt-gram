@@ -7,7 +7,7 @@ description: Read Telegram cloud chats, channels and forum topics with a locally
 
 Use the bundled entry point with Python 3.10+ and Tk. Resolve gram.py from the directory containing this file. Never implement a separate Telegram client or search other projects for credentials.
 
-Run python gram.py status. The launcher creates its private environment and installs dependencies automatically. If unauthorized, run python gram.py login in a local desktop session and leave it running while the user scans the QR. Explain that first-time users enter their own API ID and hash from https://my.telegram.org/apps in the local dialogs. If Telegram requires two-step verification the user enters it there as well. Never request secrets in chat or capture the login window. On cancellation stop. After authorization resume the original request.
+Run python gram.py status. The launcher creates its private environment and installs dependencies automatically. If unauthorized, run python gram.py login in a local desktop session and leave it running while the user scans the QR. The launcher checks saved settings, then environment variables, and prompts locally only for missing fields. Do not decide which credentials to request or inspect their values. If a dialog appears, direct the user to https://my.telegram.org/apps. If Telegram requires two-step verification the user enters it there as well. Never request secrets in chat or capture the login window. On cancellation stop. After authorization resume the original request.
 
 Prefix each command below with python gram.py. Results are UTF-8 JSON lines.
 
