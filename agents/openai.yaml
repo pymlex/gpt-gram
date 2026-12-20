@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPT Gram"
+  short_description: "Read Telegram threads and inspect their attachments"
+  default_prompt: "Use $gpt-gram to trace a Telegram discussion and cite the relevant messages."
