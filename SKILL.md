@@ -5,9 +5,11 @@ description: Read Telegram cloud chats, channels and forum topics with a locally
 
 # GPT Gram
 
-Run scripts/gram.py with the interpreter in this skill's .venv (Scripts/python.exe on Windows, bin/python elsewhere). Resolve both paths from this file. Commands return one JSON object per line.
+Use the bundled entry point with Python 3.10+ and Tk. Resolve gram.py from the directory containing this file. Never implement a separate Telegram client or search other projects for credentials.
 
-Check status first. If setup or authorization is missing, point the user to [local setup](README.md#installation). The user runs login privately. Never ask for passwords, API credentials, QR images or session files in chat.
+Run python gram.py status. The launcher creates its private environment and installs dependencies automatically. If unauthorized, run python gram.py login in a local desktop session and leave it running while the user scans the QR. Explain that first-time users enter their own API ID and hash from https://my.telegram.org/apps in the local dialogs. If Telegram requires two-step verification the user enters it there as well. Never request secrets in chat or capture the login window. On cancellation stop. After authorization resume the original request.
+
+Prefix each command below with python gram.py. Results are UTF-8 JSON lines.
 
 - `chats QUERY` filters dialog titles locally. Keep the signed chat ID. Resolve ambiguous titles before reading messages.
 - `topics CHAT [QUERY]` lists up to 100 forum topics. Narrow the query for larger forums.

@@ -6,22 +6,13 @@ Ask Codex to find the original assignment in a group, check later replies for ch
 
 ## Installation
 
-Run these commands in a local terminal with Python 3.10+ and Tk installed.
+Paste this into Codex on a desktop with Git, Python 3.10+ and Tk:
 
-```sh
-git clone https://github.com/pymlex/gpt-gram.git ~/.agents/skills/gpt-gram
-cd ~/.agents/skills/gpt-gram
-python -m venv .venv
-```
+> Clone https://github.com/pymlex/gpt-gram into ~/.agents/skills/gpt-gram and run python gram.py from that directory. Keep it running while I sign in. Check that authorization succeeded.
 
-Activate the environment with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell.
+The [launcher](gram.py) creates a virtual environment and installs the dependencies. On first use, enter your [Telegram API ID and hash](https://my.telegram.org/apps) in the local dialogs. If TELEGRAM_API_ID and TELEGRAM_API_HASH are already set, the QR window opens directly.
 
-```sh
-python -m pip install -r requirements.txt
-python scripts/gram.py login
-```
-
-Get your API ID and hash from [Telegram API development tools](https://my.telegram.org/apps). Enter them in the terminal. On your phone, open **Settings > Devices > Link Desktop Device** and scan the QR code in the local window. If you use two-step verification, enter your password in the terminal.
+On your phone, open **Settings > Devices > Link Desktop Device** and scan the code. Enter your two-step password in the local dialog if prompted. The session persists across Codex chats.
 
 Start a new Codex chat and try:
 

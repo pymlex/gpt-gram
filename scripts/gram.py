@@ -5,7 +5,7 @@ import asyncio
 import json
 import os
 import sys
-from getpass import getpass
+
 from pathlib import Path
 
 from telethon import TelegramClient, errors, functions, utils
@@ -15,6 +15,25 @@ STATE = Path.home() / ".gpt-gram"
 
 def emit(**data):
     print(json.dumps(data, ensure_ascii=False), flush=True)
+
+
+def prompt(title, label):
+    from tkinter.simpledialog import askstring
+
+    value = askstring(title, label, show="*")
+    if not value:
+        raise SystemExit("Login cancelled.")
+    return value.strip()
+
+
+def credentials():
+    app_id = os.getenv("TELEGRAM_API_ID") or prompt(
+        "GPT Gram", "API ID from my.telegram.org/apps")
+    app_hash = os.getenv("TELEGRAM_API_HASH") or prompt(
+        "GPT Gram", "API hash from my.telegram.org/apps")
+    if not app_id.isdecimal() or len(app_hash) != 32:
+        raise SystemExit("Check your Telegram API ID and hash.")
+    return dict(api_id=int(app_id), api_hash=app_hash)
 
 
 async def login(client):
@@ -54,7 +73,11 @@ async def login(client):
                 await qr.recreate()
     except errors.SessionPasswordNeededError:
         root.withdraw()
-        await client.sign_in(password=getpass("Telegram two-step password: "))
+        from tkinter.simpledialog import askstring
+        password = askstring("GPT Gram", "Telegram two-step password", show="*", parent=root)
+        if password is None:
+            raise SystemExit("Login cancelled.")
+        await client.sign_in(password=password)
     finally:
         root.destroy()
 
@@ -111,19 +134,20 @@ async def read(client, args):
 async def main(args):
     STATE.mkdir(mode=0o700, exist_ok=True)
     config = STATE / "api.json"
-    if not config.exists():
-        if args.command != "login":
-            raise SystemExit("Run login in a private terminal first.")
-        api = dict(api_id=int(input("Telegram API ID: ")), api_hash=getpass("API hash: ").strip())
-        config.write_text(json.dumps(api), encoding="utf-8")
-    client = TelegramClient(str(STATE / "telegram"), **json.loads(config.read_text("utf-8")),
-                            device_model="GPT Gram")
+    if not config.exists() and args.command != "login":
+        if args.command == "status":
+            return emit(authorized=False)
+        raise SystemExit("Run gram.py login first.")
+    api = json.loads(config.read_text("utf-8")) if config.exists() else credentials()
+    client = TelegramClient(str(STATE / "telegram"), **api, device_model="GPT Gram")
     await client.connect()
     try:
         authorized = await client.is_user_authorized()
         if args.command == "login" and not authorized:
             await login(client)
             authorized = await client.is_user_authorized()
+        if authorized and not config.exists():
+            config.write_text(json.dumps(api), encoding="utf-8")
         if args.command in ("login", "status"):
             emit(authorized=authorized)
         elif not authorized:
